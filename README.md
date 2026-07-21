@@ -632,8 +632,7 @@ You can try the following:
 * [x] Release CameraNoise LoRA weights.
 * [x] Support automatic CameraNoise construction from reference video.
 * [x] Support manifest logging for reproducible inference.
-* [ ] Release CameraNoise T2V inference code.
-* [ ] Release CameraNoise training code.
+* [x] Release CameraNoise training code.
 * [ ] Add more camera-motion visualization tools.
 * [ ] Release additional checkpoints and ablation configs.
 * [ ] Release training data.

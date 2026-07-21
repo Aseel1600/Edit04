@@ -633,8 +633,7 @@ reference video 用于提供目标相机运动。CameraNoise 会从该视频中�
 * [x] Release CameraNoise LoRA weights.
 * [x] Support automatic CameraNoise construction from reference video.
 * [x] Support manifest logging for reproducible inference.
-* [ ] Release CameraNoise T2V inference code.
-* [ ] Release CameraNoise Training code.
+* [x] Release CameraNoise Training code.
 * [ ] Add more camera-motion visualization tools.
 * [ ] Release additional checkpoints and ablation configs.
 * [ ] Release training data.
