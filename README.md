@@ -140,7 +140,9 @@ If you only want to reproduce or debug CameraNoise warping, we recommend startin
 ```text
 CameraNoise/
   cameranoise_i2v.py              # entry point for end-to-end I2V inference
+  CameraNoise-I2V-Train.py        # LoRA training entry point for CameraNoise I2V
   inference.sh                    # example command
+  train.sh                        # example distributed training command
   requirements.txt
 
   scripts/
@@ -432,6 +434,86 @@ for i in {1..10}; do
         --output-type single
 done
 ```
+
+---
+
+## 🏋️ Training CameraNoise I2V
+
+This repository also provides the training entry point for the CameraNoise I2V LoRA:
+
+```text
+CameraNoise-I2V-Train.py
+train.sh
+```
+
+The training script is based on the Wan2.1-I2V 14B pipeline and uses LoRA training on the `dit` module by default. Each training sample should provide:
+
+| Field | Description |
+| --- | --- |
+| `video` | Input video frames used by the I2V training pipeline. |
+| `camera_noise` | Precomputed CameraNoise condition, usually saved as `.npy`. |
+| `prompt` | Text prompt paired with the training video. |
+
+The example command in `train.sh` expects the following dataset layout:
+
+```text
+data/VideoData/
+  videos/
+  metadata.csv
+```
+
+The metadata file should contain the keys passed by `--data_file_keys`:
+
+```bash
+--data_file_keys "video,camera_noise,prompt"
+```
+
+Before launching training, edit `train.sh` to match your environment:
+
+```bash
+ACCELERATE_CONFIG_FILE="accelerate_configs/multi_deepspeed.yaml"
+GPU_IDS="0,1,2,3,4,5,6,7"
+serve_name=""
+```
+
+`serve_name` is used as the root prefix for the example data, output, and Wan2.1 model paths. The training module loads Wan2.1-I2V-14B-720P from:
+
+```text
+$serve_name/models/Wan2.1-I2V-14B-720P/
+```
+
+Expected model files include:
+
+```text
+diffusion_pytorch_model-00001-of-00007.safetensors
+...
+diffusion_pytorch_model-00007-of-00007.safetensors
+models_clip_open-clip-xlm-roberta-large-vit-huge-14.pth
+models_t5_umt5-xxl-enc-bf16.pth
+Wan2.1_VAE.pth
+```
+
+Then start training with:
+
+```bash
+bash train.sh
+```
+
+The default training configuration in `train.sh` uses:
+
+| Argument | Default in `train.sh` |
+| --- | --- |
+| `--height`, `--width` | `576`, `1024` |
+| `--num_frames` | `49` |
+| `--learning_rate` | `1e-4` |
+| `--num_epochs` | `100` |
+| `--lora_base_model` | `dit` |
+| `--lora_target_modules` | `q,k,v,o,ffn.0,ffn.2` |
+| `--lora_rank` | `64` |
+| `--extra_inputs` | `input_image` |
+| `--output_path` | `$serve_name/exps/` |
+
+The script enables gradient checkpointing offload and launches distributed training through `accelerate` with the Deepspeed config at `accelerate_configs/multi_deepspeed.yaml`.
 
 ---
 

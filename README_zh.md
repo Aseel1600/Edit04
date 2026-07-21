@@ -142,7 +142,9 @@ Output:
 ```text
 CameraNoise/
   cameranoise_i2v.py              # 端到端 I2V 推理入口
+  CameraNoise-I2V-Train.py        # CameraNoise I2V LoRA 训练入口
   inference.sh                    # 示例命令
+  train.sh                        # 分布式训练示例脚本
   requirements.txt
 
   scripts/
@@ -433,6 +435,86 @@ for i in {1..10}; do
         --output-type single
 done
 ```
+
+---
+
+## 🏋️ 训练 CameraNoise I2V
+
+本仓库也提供了 CameraNoise I2V LoRA 的训练入口：
+
+```text
+CameraNoise-I2V-Train.py
+train.sh
+```
+
+训练脚本基于 Wan2.1-I2V 14B pipeline，默认对 `dit` 模块进行 LoRA 训练。每条训练样本需要提供：
+
+| 字段 | 说明 |
+| --- | --- |
+| `video` | I2V 训练 pipeline 使用的视频帧。 |
+| `camera_noise` | 预先生成的 CameraNoise 条件，通常为 `.npy` 文件。 |
+| `prompt` | 与训练视频对应的文本描述。 |
+
+`train.sh` 中的示例命令默认使用以下数据目录：
+
+```text
+data/VideoData/
+  videos/
+  metadata.csv
+```
+
+metadata 文件需要包含 `--data_file_keys` 指定的字段：
+
+```bash
+--data_file_keys "video,camera_noise,prompt"
+```
+
+启动训练前，请根据实际环境修改 `train.sh`：
+
+```bash
+ACCELERATE_CONFIG_FILE="accelerate_configs/multi_deepspeed.yaml"
+GPU_IDS="0,1,2,3,4,5,6,7"
+serve_name=""
+```
+
+`serve_name` 会作为示例数据路径、输出路径和 Wan2.1 模型路径的根目录前缀。训练模块默认从以下位置加载 Wan2.1-I2V-14B-720P：
+
+```text
+$serve_name/models/Wan2.1-I2V-14B-720P/
+```
+
+该目录下需要包含：
+
+```text
+diffusion_pytorch_model-00001-of-00007.safetensors
+...
+diffusion_pytorch_model-00007-of-00007.safetensors
+models_clip_open-clip-xlm-roberta-large-vit-huge-14.pth
+models_t5_umt5-xxl-enc-bf16.pth
+Wan2.1_VAE.pth
+```
+
+然后运行：
+
+```bash
+bash train.sh
+```
+
+`train.sh` 默认训练配置如下：
+
+| 参数 | `train.sh` 默认值 |
+| --- | --- |
+| `--height`, `--width` | `576`, `1024` |
+| `--num_frames` | `49` |
+| `--learning_rate` | `1e-4` |
+| `--num_epochs` | `100` |
+| `--lora_base_model` | `dit` |
+| `--lora_target_modules` | `q,k,v,o,ffn.0,ffn.2` |
+| `--lora_rank` | `64` |
+| `--extra_inputs` | `input_image` |
+| `--output_path` | `$serve_name/exps/` |
+
+该脚本会开启 gradient checkpointing offload，并通过 `accelerate` 使用 `accelerate_configs/multi_deepspeed.yaml` 中的 Deepspeed 配置进行分布式训练。
 
 ---
 
