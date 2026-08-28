@@ -48,7 +48,7 @@
 
 ### 🎬 Viral ad creative
 
-Want to show CameraNoise in a scroll-stopping way? The campaign-ready 30-second treatment, voiceover, shot list, generation prompts, cutdowns, and caption are in [`ads/cameranoise_viral_ad.md`](ads/cameranoise_viral_ad.md). The vertical end card is available as [`ads/cameranoise_viral_ad.svg`](ads/cameranoise_viral_ad.svg).
+Want to show CameraNoise in a scroll-stopping way? The campaign-ready 30-second treatment, voiceover, shot list, generation prompts, cutdowns, and caption are in [`ads/cameranoise_viral_ad.md`](ads/cameranoise_viral_ad.md). The rendered vertical MP4 is [`ads/cameranoise_viral_ad.mp4`](ads/cameranoise_viral_ad.mp4), with the editable end card available as [`ads/cameranoise_viral_ad.svg`](ads/cameranoise_viral_ad.svg).
 
 This repository includes two main components:
 
