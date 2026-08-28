@@ -46,6 +46,10 @@
   <img src="assets/pipeline.png" alt="CameraNoise teaser" width="90%">
 </p>
 
+### 🎬 Viral ad creative
+
+Want to show CameraNoise in a scroll-stopping way? The campaign-ready 30-second treatment, voiceover, shot list, generation prompts, cutdowns, and caption are in [`ads/cameranoise_viral_ad.md`](ads/cameranoise_viral_ad.md). The rendered vertical MP4 is [`ads/cameranoise_viral_ad.mp4`](ads/cameranoise_viral_ad.mp4), with the editable end card available as [`ads/cameranoise_viral_ad.svg`](ads/cameranoise_viral_ad.svg).
+
 This repository includes two main components:
 
 1. **CameraNoise warping**: the standalone condition-construction stage that converts camera motion into `GRFlow` and then into `CameraNoise`. It does not require QwenVL, Wan2.1, or LoRA weights, and is useful for analyzing camera trajectories, debugging noise warping, reusing CameraNoise conditions, or integrating the condition into other video diffusion frameworks.
